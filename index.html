@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ahorro diario</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap">
+<style>
+:root{--bg:#EDF1F4;--surface:#fff;--ink:#12202B;--mute:#5D6E7B;--line:#D5DDE3;--save:#0B7A63;--save-bg:#DDF2EB;--btn:#12202B;--btn-ink:#fff;--danger:#B3382C;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0E161D;--surface:#16212A;--ink:#E7EEF3;--mute:#93A4B1;--line:#26343F;--save:#4FD1B0;--save-bg:#133229;--btn:#E7EEF3;--btn-ink:#0E161D;--danger:#F08A7E}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0E161D;--surface:#16212A;--ink:#E7EEF3;--mute:#93A4B1;--line:#26343F;--save:#4FD1B0;--save-bg:#133229;--btn:#E7EEF3;--btn-ink:#0E161D;--danger:#F08A7E}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Manrope,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.45}
+main{max-width:480px;margin:0 auto;padding:20px 16px 56px}
+h1{font-size:20px;font-weight:800;margin:0 0 16px}
+.hero{background:var(--save-bg);border-radius:20px;padding:22px 20px;margin-bottom:12px}
+.hero small{color:var(--save);font-weight:600;font-size:14px}
+.hero .big{font-size:44px;font-weight:800;color:var(--save);letter-spacing:-1px;line-height:1.1;margin:4px 0 0}
+.goal-box{margin-top:14px;padding-top:12px;border-top:1px solid color-mix(in srgb,var(--save) 25%,transparent)}
+.goal-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--save);margin-bottom:6px}
+.bar{height:8px;background:color-mix(in srgb,var(--save) 18%,transparent);border-radius:999px;overflow:hidden}
+.bar > i{display:block;height:100%;background:var(--save);border-radius:999px;transition:width .25s ease}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px}
+.card small{display:block;color:var(--mute);font-size:13px}
+.card b{font-size:20px;font-weight:800}
+.add{margin-bottom:20px}
+label{display:block;font-size:13px;color:var(--mute);margin:0 0 6px;font-weight:600}
+input{width:100%;font:inherit;font-size:20px;font-weight:600;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px}
+input:focus-visible,button:focus-visible{outline:3px solid var(--save);outline-offset:2px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.field-note{margin-bottom:12px}
+input[type=date]{font-size:16px}
+input.note-inp{font-size:15px;font-weight:400;padding:10px 12px}
+.preview{min-height:22px;color:var(--save);font-weight:600;font-size:15px;margin:0 0 10px}
+button.main{width:100%;font:inherit;font-weight:800;font-size:17px;background:var(--btn);color:var(--btn-ink);border:0;border-radius:12px;padding:14px;cursor:pointer}
+button.main:active{opacity:.85}
+.day{margin-top:18px}
+.day h2{display:flex;justify-content:space-between;gap:8px;font-size:14px;font-weight:600;color:var(--mute);margin:0 0 6px;text-transform:none}
+.item{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:6px}
+.item .amt{font-weight:800}
+.item .sv{color:var(--save);font-size:13px;font-weight:600}
+.item .nt{color:var(--mute);font-size:12px;margin-top:2px;word-break:break-word}
+.x{background:none;border:0;color:var(--danger);font:inherit;font-size:13px;cursor:pointer;padding:8px;flex-shrink:0}
+.empty{color:var(--mute);text-align:center;padding:24px 8px}
+.settings{margin-top:22px;display:grid;gap:12px}
+.pct{display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--mute);font-size:13px}
+.pct .right{display:flex;align-items:center;gap:6px}
+.pct input{width:92px;font-size:16px;padding:8px}
+.backup{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+button.sec{font:inherit;font-size:13px;font-weight:600;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:9px 12px;cursor:pointer}
+button.sec:hover{border-color:var(--mute)}
+.warn{color:var(--mute);font-size:12px;margin:8px 0 0}
+.status{min-height:18px;font-size:12px;color:var(--save);font-weight:600;margin-top:6px}
+</style>
+</head>
+<body>
+<main>
+<h1>Ahorro diario</h1>
+
+<section class="hero" aria-live="polite">
+  <small>Ahorro apartado en total</small>
+  <p class="big" id="totalSave">$0.00</p>
+  <div class="goal-box" id="goalBox" hidden>
+    <div class="goal-top">
+      <span id="goalText">Meta: $0.00</span>
+      <span id="goalPct">0%</span>
+    </div>
+    <div class="bar"><i id="goalBar" style="width:0%"></i></div>
+  </div>
+</section>
+
+<section class="stats">
+  <div class="card"><small>Hoy ganaste</small><b id="todayInc">$0.00</b></div>
+  <div class="card"><small>Hoy apartas</small><b id="todaySave">$0.00</b></div>
+  <div class="card"><small>Este mes ganaste</small><b id="monthInc">$0.00</b></div>
+  <div class="card"><small>Este mes apartas</small><b id="monthSave">$0.00</b></div>
+</section>
+
+<section class="card add">
+  <div class="row">
+    <div><label for="amount">Ingreso del día (MXN)</label><input id="amount" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00"></div>
+    <div><label for="date">Fecha</label><input id="date" type="date"></div>
+  </div>
+  <div class="field-note">
+    <label for="note">Nota o concepto (opcional)</label>
+    <input id="note" class="note-inp" type="text" maxlength="80" placeholder="Ej. Venta, servicio, propina...">
+  </div>
+  <p class="preview" id="preview"></p>
+  <button class="main" id="addBtn" type="button">Guardar ingreso</button>
+</section>
+
+<section id="list"></section>
+
+<section class="card settings">
+  <div class="pct">
+    <label for="pct" style="margin:0">Porcentaje a apartar</label>
+    <div class="right"><input id="pct" type="number" inputmode="decimal" min="0" max="100" step="0.5" value="10"><span>%</span></div>
+  </div>
+  <div class="pct">
+    <label for="goal" style="margin:0">Meta de ahorro (MXN, opcional)</label>
+    <div class="right"><input id="goal" type="number" inputmode="decimal" min="0" step="50" placeholder="0"></div>
+  </div>
+  <div class="backup">
+    <button class="sec" id="exportJsonBtn" type="button">Exportar JSON</button>
+    <button class="sec" id="exportCsvBtn" type="button">Exportar CSV</button>
+    <button class="sec" id="importBtn" type="button">Importar respaldo</button>
+    <input id="importFile" type="file" accept="application/json,.json" hidden>
+  </div>
+  <p class="status" id="statusMsg" role="status"></p>
+  <p class="warn">El cambio de porcentaje aplica a los ingresos nuevos; los anteriores conservan el porcentaje con que se guardaron. Los datos se guardan en este navegador.</p>
+</section>
+</main>
+
+<script>
+(function(){
+  var KEY='ahorro-diario-v1', PKEY='ahorro-diario-pct', GKEY='ahorro-diario-goal';
+  var entries=[], pct=10, goal=0;
+  var $=function(id){return document.getElementById(id)};
+  var fmt=new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN'});
+
+  function clampPct(val){
+    var n=parseFloat(val);
+    if(Number.isNaN(n)) return null;
+    return Math.min(100,Math.max(0,Math.round(n*100)/100));
+  }
+  function setStatus(msg,isErr){
+    var el=$('statusMsg');
+    el.style.color=isErr?'var(--danger)':'var(--save)';
+    el.textContent=msg||'';
+  }
+  function downloadFile(content,filename,mime){
+    var blob=new Blob([content],{type:mime});
+    var url=URL.createObjectURL(blob);
+    var a=document.createElement('a');
+    a.href=url; a.download=filename;
+    document.body.appendChild(a); a.click(); a.remove();
+    URL.revokeObjectURL(url);
+  }
+  function csvCell(val){
+    var s=String(val==null?'':val).replace(/"/g,'""');
+    return '"'+s+'"';
+  }
+  function load(){
+    try{
+      var r=localStorage.getItem(KEY);
+      if(r){
+        var a=JSON.parse(r);
+        if(Array.isArray(a)){
+          entries=a.filter(function(e){
+            return e && typeof e.date==='string' && /^\d{4}-\d{2}-\d{2}$/.test(e.date) && typeof e.amount==='number' && e.amount>0;
+          }).map(function(e){
+            return {
+              id:e.id||(Date.now()+Math.random()),
+              date:e.date,
+              amount:Math.round(e.amount*100)/100,
+              pct:typeof e.pct==='number'&&e.pct>=0&&e.pct<=100?e.pct:10,
+              note:typeof e.note==='string'?e.note.slice(0,80):''
+            };
+          });
+        }
+      }
+    }catch(e){}
+    try{var p=clampPct(localStorage.getItem(PKEY)); if(p!==null) pct=p;}catch(e){}
+    try{var g=parseFloat(localStorage.getItem(GKEY)); if(!Number.isNaN(g)&&g>0) goal=Math.round(g*100)/100;}catch(e){}
+  }
+  function save(){
+    try{
+      localStorage.setItem(KEY,JSON.stringify(entries));
+      localStorage.setItem(PKEY,String(pct));
+      localStorage.setItem(GKEY,String(goal));
+    }catch(e){}
+  }
+  function today(){
+    var d=new Date(); d.setMinutes(d.getMinutes()-d.getTimezoneOffset());
+    return d.toISOString().slice(0,10);
+  }
+  function sv(e){return Math.round(e.amount*e.pct)/100}
+  function sum(list,f){return list.reduce(function(s,e){return s+f(e)},0)}
+  function longDate(s){
+    var p=s.split('-');
+    if(p.length!==3) return s;
+    var d=new Date(+p[0],+p[1]-1,+p[2]);
+    if(Number.isNaN(d.getTime())) return s;
+    return d.toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long'});
+  }
+
+  function renderGoal(totalSaved){
+    var box=$('goalBox');
+    if(!(goal>0)){box.hidden=true;return;}
+    box.hidden=false;
+    var rawPct=(totalSaved/goal)*100;
+    var barWidth=Math.min(100,Math.max(0,rawPct));
+    $('goalText').textContent='Meta: '+fmt.format(goal);
+    $('goalPct').textContent=rawPct.toFixed(rawPct>=100?0:1)+'%';
+    $('goalBar').style.width=barWidth+'%';
+  }
+
+  function render(){
+    var t=today(), m=t.slice(0,7);
+    var td=entries.filter(function(e){return e.date===t});
+    var mo=entries.filter(function(e){return e.date.slice(0,7)===m});
+    var totalSaved=sum(entries,sv);
+
+    $('totalSave').textContent=fmt.format(totalSaved);
+    renderGoal(totalSaved);
+    $('todayInc').textContent=fmt.format(sum(td,function(e){return e.amount}));
+    $('todaySave').textContent=fmt.format(sum(td,sv));
+    $('monthInc').textContent=fmt.format(sum(mo,function(e){return e.amount}));
+    $('monthSave').textContent=fmt.format(sum(mo,sv));
+
+    var box=$('list'); box.innerHTML='';
+    if(!entries.length){box.innerHTML='<p class="empty">Aún no hay ingresos. Anota el primero arriba.</p>';return;}
+    var days={};
+    entries.forEach(function(e){(days[e.date]=days[e.date]||[]).push(e)});
+    Object.keys(days).sort().reverse().forEach(function(d){
+      var wrap=document.createElement('div'); wrap.className='day';
+      var h=document.createElement('h2');
+      var a=document.createElement('span'); a.textContent=longDate(d);
+      var b=document.createElement('span'); b.textContent='Apartar '+fmt.format(sum(days[d],sv));
+      h.appendChild(a); h.appendChild(b); wrap.appendChild(h);
+      days[d].slice().reverse().forEach(function(e){
+        var it=document.createElement('div'); it.className='item';
+        var l=document.createElement('div');
+        var amtDiv=document.createElement('div'); amtDiv.className='amt'; amtDiv.textContent=fmt.format(e.amount);
+        var svDiv=document.createElement('div'); svDiv.className='sv'; svDiv.textContent='Apartar '+fmt.format(sv(e))+' ('+e.pct+'%)';
+        l.appendChild(amtDiv); l.appendChild(svDiv);
+        if(e.note){
+          var ntDiv=document.createElement('div'); ntDiv.className='nt'; ntDiv.textContent=e.note;
+          l.appendChild(ntDiv);
+        }
+        var x=document.createElement('button'); x.className='x'; x.type='button'; x.textContent='Borrar';
+        x.setAttribute('aria-label','Borrar ingreso de '+fmt.format(e.amount));
+        x.onclick=function(){
+          if(x.dataset.sure){entries=entries.filter(function(z){return z.id!==e.id});save();render();}
+          else{x.dataset.sure='1';x.textContent='¿Seguro?';setTimeout(function(){x.dataset.sure='';x.textContent='Borrar'},3000);}
+        };
+        it.appendChild(l); it.appendChild(x); wrap.appendChild(it);
+      });
+      box.appendChild(wrap);
+    });
+  }
+
+  function preview(){
+    var v=parseFloat($('amount').value);
+    if(!(v>0)){$('preview').textContent='';return;}
+    var apartar=Math.round(v*pct)/100;
+    $('preview').textContent='Aparta '+fmt.format(apartar)+' y te quedan '+fmt.format(v-apartar);
+  }
+
+  $('amount').addEventListener('input',preview);
+  $('pct').addEventListener('change',function(){
+    var p=clampPct($('pct').value);
+    if(p===null){$('pct').value=pct;return;}
+    pct=p; $('pct').value=pct; save(); preview(); setStatus('Porcentaje actualizado a '+pct+'%.');
+  });
+  $('goal').addEventListener('change',function(){
+    var g=parseFloat($('goal').value);
+    goal=(!Number.isNaN(g)&&g>0)?Math.round(g*100)/100:0;
+    $('goal').value=goal||'';
+    save(); render();
+    setStatus(goal>0?'Meta fijada en '+fmt.format(goal)+'.':'Meta desactivada.');
+  });
+  $('addBtn').addEventListener('click',function(){
+    var v=parseFloat($('amount').value), d=$('date').value||today(), n=$('note').value.trim().slice(0,80);
+    if(!(v>0)){$('preview').textContent='Escribe un monto mayor a cero.';$('amount').focus();return;}
+    entries.push({id:Date.now()+Math.random(),date:d,amount:Math.round(v*100)/100,pct:pct,note:n});
+    save(); $('amount').value=''; $('note').value=''; preview(); render(); setStatus('Ingreso guardado.');
+  });
+  $('amount').addEventListener('keydown',function(e){if(e.key==='Enter')$('addBtn').click()});
+  $('note').addEventListener('keydown',function(e){if(e.key==='Enter')$('addBtn').click()});
+
+  $('exportJsonBtn').addEventListener('click',function(){
+    var payload=JSON.stringify({version:1,exportedAt:new Date().toISOString(),pct:pct,goal:goal,entries:entries},null,2);
+    downloadFile(payload,'ahorro-diario-'+today()+'.json','application/json');
+    setStatus('Respaldo JSON descargado.');
+  });
+
+  $('exportCsvBtn').addEventListener('click',function(){
+    if(!entries.length){setStatus('No hay ingresos para exportar a CSV.',true);return;}
+    var rows=[['Fecha','Ingreso (MXN)','Porcentaje (%)','Apartado (MXN)','Disponible (MXN)','Nota'].map(csvCell).join(',')];
+    entries.slice().sort(function(a,b){return a.date.localeCompare(b.date)}).forEach(function(e){
+      var apartar=sv(e);
+      var disponible=Math.round((e.amount-apartar)*100)/100;
+      rows.push([e.date,e.amount.toFixed(2),e.pct,apartar.toFixed(2),disponible.toFixed(2),e.note||''].map(csvCell).join(','));
+    });
+    downloadFile('\uFEFF'+rows.join('\n'),'ahorro-diario-'+today()+'.csv','text/csv;charset=utf-8');
+    setStatus('Archivo CSV descargado ('+entries.length+' registros).');
+  });
+
+  $('importBtn').addEventListener('click',function(){$('importFile').click();});
+  $('importFile').addEventListener('change',function(e){
+    var file=e.target.files && e.target.files[0];
+    if(!file) return;
+    var reader=new FileReader();
+    reader.onload=function(){
+      try{
+        var data=JSON.parse(String(reader.result||''));
+        if(!data || !Array.isArray(data.entries)) throw new Error('Formato inválido');
+        var clean=data.entries.filter(function(item){
+          return item && typeof item.date==='string' && /^\d{4}-\d{2}-\d{2}$/.test(item.date) && typeof item.amount==='number' && item.amount>0;
+        }).map(function(item){
+          return {
+            id:item.id||(Date.now()+Math.random()),
+            date:item.date,
+            amount:Math.round(item.amount*100)/100,
+            pct:typeof item.pct==='number'&&item.pct>=0&&item.pct<=100?item.pct:pct,
+            note:typeof item.note==='string'?item.note.slice(0,80):''
+          };
+        });
+        entries=clean;
+        var impPct=clampPct(data.pct); if(impPct!==null) pct=impPct;
+        var impGoal=parseFloat(data.goal); goal=(!Number.isNaN(impGoal)&&impGoal>0)?Math.round(impGoal*100)/100:0;
+        $('pct').value=pct; $('goal').value=goal||'';
+        save(); render();
+        setStatus('Respaldo importado ('+entries.length+' registros).');
+      }catch(err){
+        setStatus('No se pudo importar el archivo. Revisa que sea un respaldo válido.',true);
+      }
+      e.target.value='';
+    };
+    reader.readAsText(file);
+  });
+
+  load(); $('date').value=today(); $('pct').value=pct; if(goal>0) $('goal').value=goal; render();
+})();
+</script>
+</body>
+</html>
